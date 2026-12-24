@@ -56,7 +56,7 @@ public class ExampleJavaMod extends Mod {
                         shieldHealth = Math.min(maxShield, shieldHealth + 15f * Time.delta);
                     }
 
-                    // 2. Torreta automática (rayos láser cada 10 ticks sin gastar munición)
+                    // 2. Torreta automática (dispara rayos láser cada 10 ticks sin gastar munición)
                     reloadTimer += Time.delta;
                     if (reloadTimer >= 10f) {
                         Teamc target = Units.bestTarget(team, x, y, 420f, e -> !e.dead(), b -> true, UnitSorts.closest);
@@ -68,13 +68,16 @@ public class ExampleJavaMod extends Mod {
                         }
                     }
 
-                    // 3. Ayuda de construcción automática a planos cercanos
-                    Groups.build.each(b -> {
-                        if (b.team == team && b instanceof ConstructBlock.ConstructBuild && within(b, 350f)) {
+                    // 3. Ayuda de construcción y reparación automática en rango
+                    Vars.indexer.eachBlock(this, 350f, b -> b.damaged() || b instanceof ConstructBlock.ConstructBuild, b -> {
+                        if (b.damaged()) {
+                            b.heal(10f * Time.delta);
+                        }
+                        if (b instanceof ConstructBlock.ConstructBuild) {
                             ConstructBlock.ConstructBuild cb = (ConstructBlock.ConstructBuild) b;
-                            cb.progress += 0.05f * Time.delta;
+                            cb.progress += 0.04f * Time.delta;
                             if (cb.progress >= 1f) {
-                                cb.construct(null, null, 1f, null);
+                                cb.construct(UnitTypes.alpha.create(team), this, 1f, cb.lastConfig);
                             }
                         }
                     });

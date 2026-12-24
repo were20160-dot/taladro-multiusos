@@ -1,20 +1,18 @@
 package example;
 
+import arc.Core;
 import arc.graphics.*;
 import arc.graphics.g2d.*;
-import arc.math.*;
 import arc.util.*;
 import mindustry.content.*;
 import mindustry.entities.*;
-import mindustry.entities.bullet.*;
 import mindustry.gen.*;
 import mindustry.graphics.*;
 import mindustry.mod.*;
 import mindustry.type.*;
 import mindustry.world.*;
-import mindustry.world.blocks.defense.turrets.*;
+import mindustry.world.blocks.*;
 import mindustry.world.blocks.production.*;
-import mindustry.world.meta.*;
 
 import static mindustry.type.ItemStack.*;
 
@@ -58,7 +56,7 @@ public class ExampleJavaMod extends Mod {
                         shieldHealth = Math.min(maxShield, shieldHealth + 15f * Time.delta);
                     }
 
-                    // 2. Torreta automática (dispara rayos láser cada 10 ticks sin gastar munición)
+                    // 2. Torreta automática (rayos láser cada 10 ticks sin gastar munición)
                     reloadTimer += Time.delta;
                     if (reloadTimer >= 10f) {
                         Teamc target = Units.bestTarget(team, x, y, 420f, e -> !e.dead(), b -> true, UnitSorts.closest);
@@ -72,8 +70,12 @@ public class ExampleJavaMod extends Mod {
 
                     // 3. Ayuda de construcción automática a planos cercanos
                     Groups.build.each(b -> {
-                        if (b.team == team && b instanceof ConstructBlock.ConstructBuild cb && within(b, 350f)) {
-                            cb.construct(null, null, 2.5f * Time.delta, null);
+                        if (b.team == team && b instanceof ConstructBlock.ConstructBuild && within(b, 350f)) {
+                            ConstructBlock.ConstructBuild cb = (ConstructBlock.ConstructBuild) b;
+                            cb.progress += 0.05f * Time.delta;
+                            if (cb.progress >= 1f) {
+                                cb.construct(null, null, 1f, null);
+                            }
                         }
                     });
                 }
@@ -91,6 +93,20 @@ public class ExampleJavaMod extends Mod {
                     }
                 }
             };
-        }};
+        }
+
+            @Override
+            public void load() {
+                super.load();
+                region = Core.atlas.find("blast-drill");
+                rotatorRegion = Core.atlas.find("blast-drill-rotator");
+                topRegion = Core.atlas.find("blast-drill-top");
+            }
+        };
+
+        // Se conecta al árbol tecnológico justo debajo del Taladro Mecánico
+        if (Blocks.mechanicalDrill.techNode != null) {
+            new TechTree.TechNode(Blocks.mechanicalDrill.techNode, taladroMultiusos, taladroMultiusos.researchRequirements());
+        }
     }
 }
